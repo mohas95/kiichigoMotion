@@ -40,7 +40,7 @@ include(pico_sdk_import.cmake)
 # The project's version, the single source for the firmware: the .uf2 carries it (picotool info) and
 # the release workflow checks it against the tag. host/python/kiichigo/__init__.py must match.
 # See RELEASING.md.
-project(kiichigoMotion VERSION 2.0.0 LANGUAGES C CXX ASM)
+project(kiichigoMotion VERSION 2.0.1 LANGUAGES C CXX ASM)
 
 pico_sdk_init()
 

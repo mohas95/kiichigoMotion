@@ -69,7 +69,7 @@ void init_spi() {
     gpio_set_function(board::kSpiMosi, GPIO_FUNC_SPI);
 }
 
-kiichigo::HomingConfig xy_homing() {
+kiichigo::HomingConfig xy_homing(float max_travel) {
     kiichigo::HomingConfig h;
     h.enabled = true;
     h.direction = -1;          // toward the switch (positive coordinates point away from it)
@@ -77,7 +77,7 @@ kiichigo::HomingConfig xy_homing() {
     h.locate_velocity = 2.0f;  // mm/s
     h.backoff = 5.0f;          // mm
     h.home_position = 0.0f;
-    h.max_travel = 500.0f;     // ASSUMED: longer than the axis
+    h.max_travel = max_travel; // mm: give up (HOMING_FAILED) after this much travel
     return h;
 }
 
@@ -119,7 +119,7 @@ int main() {
     joints[0].max_velocity = 120.0f;      // mm/s (100 rpm on the 72 mm/rev pulleys)
     joints[0].max_acceleration = 360.0f;  // mm/s^2
     joints[0].min_switch = &x_min;
-    joints[0].homing = xy_homing();
+    joints[0].homing = xy_homing(1300.0f);  // max_travel, mm
     joints[0].requires_homing = true;
     joints[0].max_start_error = 1.0f;
     // joints[0].soft_limits = true; joints[0].min_position = 0; joints[0].max_position = ???;
@@ -129,6 +129,7 @@ int main() {
     joints[1].driver = &y_drv;
     joints[1].min_switch = &y_min;
     joints[1].steps_per_unit = kYDir * kXYStepsPerMm;
+    joints[1].homing = xy_homing(800.0f);  // max_travel, mm
 
     joints[2].name = "z";
     joints[2].driver = &z_drv;
@@ -138,10 +139,10 @@ int main() {
     joints[2].min_switch = &z_min;
     joints[2].homing.enabled = true;
     joints[2].homing.direction = -1;      // toward the switch
-    joints[2].homing.seek_velocity = 8.0f;    // mm/s
+    joints[2].homing.seek_velocity = 10.0f;    // mm/s
     joints[2].homing.locate_velocity = 1.0f;  // mm/s: slow, precise second touch
     joints[2].homing.backoff = 1.0f;
-    joints[2].homing.max_travel = 200.0f; // ASSUMED
+    joints[2].homing.max_travel = 400.0f; // mm
     joints[2].requires_homing = true;
     joints[2].max_start_error = 0.5f;
 

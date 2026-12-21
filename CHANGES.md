@@ -6,6 +6,26 @@ see [RELEASING.md](https://github.com/mohas95/kiichigoMotion/blob/main/RELEASING
 
 ---
 
+## 2.0.1 (2026-12-21)
+
+Homing settings for the real axis lengths. Firmware only: the protocol and the Python code
+are unchanged (the package version moves to 2.0.1 to stay in step).
+
+### Changed
+
+- **Homing travel limits set for the actual machine.** `max_travel` was an assumed 500 mm on
+  x and y and 200 mm on z, shorter than the x axis (1200 mm). Homing from far along x could
+  raise `HOMING_FAILED` with a working switch. Now x 1300 mm, y 800 mm, z 400 mm
+  (axes are 1200, 500 and 300 mm): enough to cross each axis, tight enough that a failed
+  switch is caught quickly. y has its own `max_travel` instead of copying x's.
+- **z homing seek speed 8 → 10 mm/s,** for quicker homing. The locate (second touch) speed is
+  unchanged at 1 mm/s.
+
+With a missing switch, homing now fails after about 65 s on x, 40 s on y and 40 s on z, well
+inside the host's default `Controller.home()` timeout of 120 s.
+
+---
+
 ## 2.0.0 (unreleased)
 
 First release of the setpoint-streaming rewrite. It replaces the text-command firmware tagged
